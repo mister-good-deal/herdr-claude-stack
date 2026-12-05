@@ -14,6 +14,7 @@ Les plugins sont écrits en français et tirés d'un vrai projet. Ils supposent 
 | **`flotte`** | skills `coordinateur` et `lieutenant`, scripts `lancer-lieutenant.sh` et `veille-boite.sh`, config `.claude/flotte.json` par projet, garde-fous (mod) | mener des lieutenants : un par lot, chacun dans son worktree herdr, avec une G1 avant le code, une relecture indépendante, un push et une MR par lot |
 | **`vitrine`** | skills `montrer`, `lire`, `carte`, `apercu` et `disposition` | montrer à l'humain des images côte à côte, un document markdown en thème Nord (pages de validation comprises), une carte à zoom sémantique pour relire une MR sur un seul écran, ou un écran vivant de l'app web qu'il peut cliquer, dans terminal-browser à droite ; disposer l'onglet herdr pour lire, comparer des variantes ou suivre des journaux |
 | **`chantier`** | skills `dev-workflow`, `bug-workflow` et `idea-workflow` | mener une feature, un bug ou une idée sur Spec-Kit 1.2+, de la description à la MR, avec des gates humaines montrées en page |
+| **`tablette`** | skills `ecouter`, `dessiner` et `regarder` | se servir d'une tablette reMarkable comme tableau blanc de la session : lire le croquis de l'humain, dessiner un schéma en encre native sur sa page, y poser une capture à annoter, et recevoir les demandes qu'il écrit au stylet |
 | **`usage-limits`** | footer (mod) | voir le compte et son forfait, les messages envoyés, le contexte, la fenêtre d'auto-compact, les limites d'abonnement, le modèle et son effort sans quitter la conversation |
 
 ## Installer
@@ -25,6 +26,7 @@ Dans une session Claude Code :
 /plugin install vitrine --marketplace mister-good-deal/herdr-claude-stack
 /plugin install chantier --marketplace mister-good-deal/herdr-claude-stack
 /plugin install usage-limits --marketplace mister-good-deal/herdr-claude-stack
+/plugin install tablette --marketplace mister-good-deal/herdr-claude-stack
 ```
 
 Depuis un shell :
@@ -34,6 +36,7 @@ claude plugin install flotte --marketplace mister-good-deal/herdr-claude-stack
 claude plugin install vitrine --marketplace mister-good-deal/herdr-claude-stack
 claude plugin install chantier --marketplace mister-good-deal/herdr-claude-stack
 claude plugin install usage-limits --marketplace mister-good-deal/herdr-claude-stack
+claude plugin install tablette --marketplace mister-good-deal/herdr-claude-stack
 ```
 
 - Réponds `y` pour ajouter la marketplace, puis choisis la portée : utilisateur pour tous tes projets, ou projet. Pour
@@ -41,7 +44,7 @@ claude plugin install usage-limits --marketplace mister-good-deal/herdr-claude-s
   hérite.
 - Dans une session, les skills s'appellent `flotte:coordinateur`, `flotte:lieutenant`, `vitrine:montrer`,
   `vitrine:lire`, `vitrine:carte`, `vitrine:apercu`, `vitrine:disposition`, `chantier:dev-workflow`,
-  `chantier:bug-workflow` et `chantier:idea-workflow`.
+  `chantier:bug-workflow`, `chantier:idea-workflow`, `tablette:ecouter`, `tablette:dessiner` et `tablette:regarder`.
 - Pour Codex : `./install-codex.sh` lie les skills dans `~/.codex/skills/`.
 
 ## Ce que fait la flotte
@@ -92,6 +95,23 @@ humain ──► coordinateur ──herdr agent prompt──► lt-<sujet> (work
 - **Un fichier projet par dépôt** : `.specify/workflow-project.md` porte le rail git, les gates, le tracker et les pages
   de validation. Sans lui, les skills s'arrêtent ; un gabarit est en annexe de `dev-workflow`.
 - **Les gates humaines** se montrent en page, par exemple avec `vitrine:lire`. La question reste dans le terminal.
+
+## Ce que fait la tablette
+
+```
+humain ── stylet ──► tablette reMarkable ◄── SSH ── pont (ligne de commande) ◄── session Claude Code
+```
+
+- **`tablette:regarder`** : l'image de la page ouverte et ses calques. « Pars de mon croquis. »
+- **`tablette:dessiner`** : un SVG devient des traits de stylo sur un calque de la page, que l'humain gomme et
+  complète ; une capture d'écran se pose sur la page pour qu'il l'annote.
+- **`tablette:ecouter`** : l'humain tape ou écrit au stylet sur la tablette, avec « Claude » pour destinataire ; la
+  session reçoit la demande et l'image de la page, répond dans la fenêtre de la tablette ou sur la page.
+- **Rien ne tourne par défaut.** Pas de serveur, pas de démon : chaque geste est une commande, et l'écoute est une
+  tâche de fond que la session lance quand l'humain le demande. Dans une flotte, seul le coordinateur écoute.
+- **Prérequis** : le pont de la tablette, un dépôt à part qui sait joindre la tablette de l'humain et l'interface
+  qu'il y ajoute. La variable `TABLETTE_PONT` désigne son dossier (celui qui contient `outils/tablette.sh`) ; il lui
+  faut `uv`, `ssh` avec la clé de la tablette, un chemin réseau vers elle (Tailscale, ou USB) et `pdftoppm`.
 
 ## Le mod de `flotte`
 

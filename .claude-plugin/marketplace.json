@@ -23,6 +23,11 @@
       "name": "usage-limits",
       "source": "./plugins/usage-limits",
       "description": "Footer : compte et forfait au centre ; messages envoyés, contexte, auto-compact et limites d'abonnement à droite ; modèle et effort en bas à gauche."
+    },
+    {
+      "name": "tablette",
+      "source": "./plugins/tablette",
+      "description": "Une tablette reMarkable comme tableau blanc de la session : lire la page ouverte, y dessiner en encre native, y poser une capture à annoter, et recevoir les demandes que l'humain écrit dessus au stylet."
     }
   ],
   "description": "Flotte d’agents Claude Code dans herdr (coordinateur et lieutenants), vitrine pour montrer à l’humain des images et des écrans vivants via terminal-browser, chantier pour mener feature, bug et idée sur Spec-Kit jusqu’à la MR, et usage-limits pour suivre compte, contexte et limites d’abonnement dans le footer."

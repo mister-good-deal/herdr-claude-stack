@@ -1,0 +1,7 @@
+{
+  "name": "tablette",
+  "version": "0.1.0",
+  "description": "Une tablette reMarkable comme tableau blanc de la session : lire la page ouverte, y dessiner en encre native, y poser une capture à annoter, et recevoir les demandes que l'humain écrit dessus au stylet.",
+  "author": { "name": "Romain Laneuville" },
+  "license": "MIT"
+}
