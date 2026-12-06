@@ -13,10 +13,19 @@ description: "Regarder la page ouverte sur la tablette reMarkable de l'humain : 
 l'image de la page ouverte (1620 × 2160, calques visibles, sans l'interface de la tablette) et rend en JSON :
 
 - `image` : le chemin de l'image, à lire avec Read ;
-- `document`, `page` : le document ouvert et le numéro de sa page ;
+- `document`, `page`, `pages` : le document ouvert, le numéro de sa page (à partir de 1) et son nombre de pages ;
 - `calques_du_bas_vers_le_haut` : pour chacun son `nom`, s'il est `visible`, et s'il a été créé par toi ;
 - `calque_courant_de_romain` : celui où l'humain dessine ;
 - `sauvegardes` : les états de calques qu'on peut restaurer.
+
+## Lire une autre page du carnet
+
+```bash
+"<dossier de la skill>/../../tablette.sh" lire-page 3 /tmp/page-3.png
+```
+
+Rend l'image de la page 3 sans que la tablette bouge : l'humain garde sa page sous les yeux. Pour relire un carnet,
+enchaîne les pages ; les calques ne sont décrits que pour la page ouverte.
 
 ## Lire un calque à part
 

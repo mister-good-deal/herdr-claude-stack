@@ -34,13 +34,30 @@ page, elles refusent, et il faut relancer `page`.
   `font-size`. Lisible à partir de 40 px : 44 à 56 pour une étiquette, 64 à 80 pour un titre. Pas de gras ni
   d'italique.
 - **Épaisseurs** : 3 à 6 px.
-- **Couleurs** : noir, et quelques couleurs franches (rouge `#d32f2f`, bleu `#1a56db`, vert `#1a7f37`, orange
-  `#c2410c`). L'écran est en couleur mais peu saturé : les teintes proches se confondent, les pastels disparaissent.
+- **Couleurs** : noir, rouge `#d32f2f`, bleu `#1a56db`, vert `#1a7f37`. Ce sont les quatre qui rendent bien. Toute
+  autre teinte est ramenée au stylo le plus proche : un orange sort rouge, un brun sort gris, et jaune, cyan, magenta
+  et gris sortent pâles.
+- **Caractères** : le texte est tracé avec une police ASCII. Les accents français passent ; `×`, `—`, `’`, `«»`, `…`,
+  `œ`, `²`, `≥`, `→` sont ramenés à leur équivalent (`x`, `-`, `'`, `"`, `...`, `oe`, `2`, `>=`, `->`) ; `°` et `Ø` sont
+  tracés. Un caractère inconnu (emoji, alphabet non latin) sort en « ? ».
 - **5 000 traits au plus** par collage. Un schéma lisible en compte quelques centaines.
 
 Pour un schéma d'architecture : des boîtes d'au moins 300 × 120, un nom par boîte, des flèches en `path` avec une
 pointe en deux segments, les libellés des flèches au-dessus du trait, une couleur par famille. Vise une page qui se
 lit à bout de bras : peu de boîtes, gros texte.
+
+## Les pages d'un carnet
+
+```bash
+"$T" lire-page 3 /tmp/p3.png     # l'image de la page 3, sans que la tablette bouge
+"$T" ouvrir-page 3               # ouvre la page 3 sur la tablette : les commandes agissent ensuite sur elle
+"$T" nouvelle-page               # ajoute une page vierge après la page ouverte, et l'ouvre
+```
+
+Les pages se comptent à partir de 1 ; `page` donne `page` et `pages`. `lire-page` ne fait que regarder : pour dessiner
+sur une autre page, `ouvrir-page` d'abord, et l'humain voit sa tablette changer de page. Un dessin qui ne tient pas sur
+la page ouverte va sur une `nouvelle-page` plutôt que d'être tassé. N'ajoute pas de page à un carnet sans raison : il
+n'y a pas de commande pour en retirer une.
 
 ## Les calques
 
@@ -61,9 +78,11 @@ lit à bout de bras : peu de boîtes, gros texte.
 "$T" image "Maquette" /tmp/capture.png
 ```
 
-L'image est posée en haut de la page, ramenée à sa largeur si elle la dépasse. L'humain l'annote au stylet sur un
-autre calque ; `page` te rend ensuite la capture avec ses annotations. Une image n'est pas un trait : `effacer` et
-les sauvegardes ne la concernent pas. Pour l'enlever, supprime son calque.
+L'image est posée en haut de la page, ramenée à sa largeur si elle la dépasse. Elle est opaque : elle cache ce que
+la page porte à cet endroit sur son calque et sur ceux du dessous. Pose-la sur une page libre (`nouvelle-page`) plutôt
+que sur un dessin. L'humain l'annote au stylet sur un autre calque ; `page` te rend ensuite la capture avec ses
+annotations. Une image n'est pas un trait : les sauvegardes ne la gardent pas, et `effacer` l'emporte si elle tient
+entière dans un rectangle. Pour l'enlever, supprime son calque.
 
 ## Vérifier
 
