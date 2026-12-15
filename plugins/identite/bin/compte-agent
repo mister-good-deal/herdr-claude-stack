@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Comptes GitLab des agents : un compte de service par modèle.
+#   compte-agent qui                   le compte actif, puis tous les comptes de cette machine et l'expiration des jetons
+#   compte-agent creer <modèle>        crée le compte s'il manque, et pose un jeton neuf ici (sert aussi à renouveler)
+#   compte-agent ouvrir <projet>…      donne au groupe des agents le rôle ROLE sur ces projets (--tous : tous les tiens)
+# « creer » et « ouvrir » agissent avec le compte de l'humain, admin de l'instance : il doit être d'accord.
+# Réglages : ~/.config/comptes-agents/config (HOTE=gitlab.exemple.fr, GROUPE=agents-ia, ROLE=30 pour Developer).
+# Les jetons sont dans le trousseau du bureau (libsecret), jamais dans un fichier.
+set -euo pipefail
+DOSSIER=$HOME/.config/comptes-agents
+[[ -f $DOSSIER/config ]] || { echo "compte-agent : $DOSSIER/config manque (HOTE=, GROUPE=, ROLE=)" >&2; exit 2; }
+GROUPE=agents-ia ROLE=30
+. "$DOSSIER/config"
+
+humain() { env -u GITLAB_TOKEN -u AGENT_COMPTE GITLAB_HOST="$HOTE" "$(vrai_glab)" "$@"; }
+vrai_glab() { type -aP glab | grep -v '/shims/glab$' | head -1; }
+enc() { jq -rn --arg v "$1" '$v|@uri'; }
+jeton() {
+    secret-tool lookup service comptes-agents hote "$HOTE" compte "$1" \
+        || { echo "compte-agent : pas de jeton pour $1 dans le trousseau (verrouillé, ou « compte-agent creer $1 »)" >&2; return 1; }
+}
+en_compte() { sed -E 's/\[.*\]$//; s/-[0-9]{8}$//' <<<"$1"; }
+# claude-opus-5-5 → Claude - Opus 5.5
+en_nom() { sed -E 's/^claude-([a-z]+)-?(.*)$/\1 \2/; s/-/./g; s/^(.)/\U\1/; s/ $//; s/^/Claude - /' <<<"$1"; }
+
+creer() {
+    local compte nom id email groupe expire reponse nouveau machine
+    compte=$(en_compte "$1")
+    [[ $compte =~ ^claude-[a-z]+(-[0-9]+)*$ ]] || { echo "compte-agent : modèle inattendu : $1" >&2; exit 2; }
+    nom=$(en_nom "$compte") machine=$(hostname -s)
+    id=$(humain api "users?username=$compte" | jq -r '.[0].id // empty')
+    [[ -n $id ]] || id=$(humain api service_accounts -X POST -f name="$nom" -f username="$compte" | jq -er .id)
+    email="$id-$compte@$(humain api application/settings | jq -er .commit_email_hostname)"
+
+    groupe=$(humain api "groups?search=$(enc "$GROUPE")" | jq -r --arg g "$GROUPE" '.[] | select(.full_path == $g) | .id')
+    [[ -n $groupe ]] || groupe=$(humain api groups -X POST -f name="$GROUPE" -f path="$GROUPE" -f visibility=private | jq -er .id)
+    humain api "groups/$groupe/members/$id" > /dev/null 2>&1 \
+        || humain api "groups/$groupe/members" -X POST -f user_id="$id" -f access_level="$ROLE" > /dev/null
+
+    expire=$(date -d '+364 days' +%F)
+    reponse=$(jq -n --arg n "$machine" --arg e "$expire" '{name: $n, scopes: ["api"], expires_at: $e}' \
+        | humain api "users/$id/personal_access_tokens" -X POST -H 'Content-Type: application/json' --input -)
+    nouveau=$(jq -er .id <<<"$reponse")
+    jq -ej .token <<<"$reponse" | secret-tool store --label="GitLab $HOTE : $nom" service comptes-agents hote "$HOTE" compte "$compte"
+    # L'ancien jeton de cette machine ne part qu'une fois le nouveau rangé.
+    humain api "personal_access_tokens?user_id=$id&state=active&per_page=100" \
+        | jq -r --arg n "$machine" --argjson i "$nouveau" '.[] | select(.name == $n and .id != $i) | .id' \
+        | while read -r vieux; do humain api "personal_access_tokens/$vieux" -X DELETE < /dev/null > /dev/null; done
+
+    cat > "$DOSSIER/$compte.gitconfig" <<FIN
+# Écrit par compte-agent creer. Remplace ~/.gitconfig pour les commandes de ce modèle, sans la clé GPG de l'humain.
+[include]
+	path = ~/.gitconfig
+[user]
+	name = $nom
+	email = $email
+	signingKey =
+[commit]
+	gpgSign = false
+[tag]
+	gpgSign = false
+[credential "https://$HOTE"]
+	helper =
+	helper = "!compte-agent credential $compte"
+[includeIf "hasconfig:remote.*.url:https://github.com/**"]
+	path = github.inc
+FIN
+    # Sur GitHub, cette adresse affiche le compte public « claude » ; celle de GitLab n'y voudrait rien dire.
+    printf '[user]\n\temail = noreply@anthropic.com\n' > "$DOSSIER/github.inc"
+    echo "$nom (@$compte, id $id) : jeton de $machine valable jusqu'au $expire"
+}
+
+ouvrir() {
+    local groupe projet projets=("$@")
+    groupe=$(humain api "groups/$(enc "$GROUPE")" | jq -er .id)
+    [[ $1 != --tous ]] || mapfile -t projets < <(humain api --paginate 'projects?owned=true&archived=false&per_page=100' | jq -r '.[].path_with_namespace')
+    for projet in "${projets[@]}"; do
+        if humain api "projects/$(enc "$projet")" | jq -e --argjson g "$groupe" 'any(.shared_with_groups[]; .group_id == $g)' > /dev/null; then
+            echo "déjà ouvert : $projet"
+        else
+            humain api "projects/$(enc "$projet")/share" -X POST -f group_id="$groupe" -f group_access="$ROLE" > /dev/null
+            echo "ouvert : $projet (rôle $ROLE)"
+        fi
+    done
+}
+
+qui() {
+    local f compte
+    echo "actif : ${AGENT_COMPTE:-aucun (compte humain)}"
+    for f in "$DOSSIER"/claude-*.gitconfig; do
+        [[ -e $f ]] || { echo "aucun compte sur cette machine"; return; }
+        compte=$(basename "$f" .gitconfig)
+        GITLAB_TOKEN=$(jeton "$compte") GITLAB_HOST=$HOTE "$(vrai_glab)" api personal_access_tokens/self 2> /dev/null \
+            | jq -r --arg c "$compte" 'if .expires_at then "\($c) : jeton valable jusqu’au \(.expires_at)" else "\($c) : JETON REFUSÉ" end'
+    done
+}
+
+case ${1:-qui} in
+    qui) qui ;;
+    creer) creer "${2:?modèle attendu, ex. claude-opus-5-5}" ;;
+    ouvrir) shift; [[ $# -gt 0 ]] || { echo "projet attendu, ou --tous" >&2; exit 2; }; ouvrir "$@" ;;
+    credential) # protocole git : credential <compte> get|store|erase
+        [[ $3 == get ]] || exit 0
+        if [[ -n ${COMPTE_HUMAIN:-} ]]; then humain auth git-credential get; exit; fi
+        secret=$(jeton "$2"); printf 'username=%s\npassword=%s\n' "$2" "$secret" ;;
+    *) sed -n '2,9p' "$0" >&2; exit 2 ;;
+esac

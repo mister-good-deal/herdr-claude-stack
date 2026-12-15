@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Passe devant le vrai glab dans les sessions d'agents, et lui donne le jeton du compte actif.
+# Sans compte actif (commande `!` de l'humain) ou avec COMPTE_HUMAIN=1, c'est le glab de l'humain, tel quel.
+set -euo pipefail
+while read -r vrai; do [[ $vrai == */shims/glab ]] || break; done < <(type -aP glab)
+[[ -n ${vrai:-} && $vrai != */shims/glab ]] || { echo "identite : glab n'est pas installé" >&2; exit 127; }
+if [[ -n ${AGENT_COMPTE:-} && -z ${COMPTE_HUMAIN:-} ]]; then
+    . "$HOME/.config/comptes-agents/config"
+    GITLAB_TOKEN=$(secret-tool lookup service comptes-agents hote "$HOTE" compte "$AGENT_COMPTE") \
+        || { echo "identite : pas de jeton pour $AGENT_COMPTE dans le trousseau (verrouillé, ou « compte-agent creer $AGENT_COMPTE »)" >&2; exit 1; }
+    GITLAB_HOST=$HOTE   # imposé : hors d'un dépôt, glab enverrait sinon le jeton à gitlab.com
+    export GITLAB_TOKEN GITLAB_HOST
+fi
+exec "$vrai" "$@"
