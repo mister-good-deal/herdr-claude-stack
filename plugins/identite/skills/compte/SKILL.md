@@ -24,6 +24,20 @@ compte-agent qui     # le compte actif, les comptes de cette machine, l'expirati
 - **Assigne tes MR à l'humain** (`glab mr create --assignee <lui>`) : elles ne sont plus à son nom, il ne les verrait pas
   dans sa liste.
 
+## Coordinateur d'une flotte
+
+Le coordinateur a un second compte, « Claude - Opus 5.5 (coordinateur) » : Maintainer sur les projets réglés par
+`compte-agent flotte`, Developer ailleurs. Il merge vers les branches de release et règle les variables CI ; la branche par
+défaut reste à l'humain, en push comme en merge.
+
+```bash
+compte-agent coordinateur       # cette session, hors sous-agents ; à relancer après un /clear
+compte-agent coordinateur fin
+```
+
+Prends-le seulement si tu mènes la flotte. Ne touche jamais à la protection des branches : GitLab le permet à un
+Maintainer, le plugin le refuse.
+
 ## Gestes d'administration
 
 Ils utilisent le compte de l'humain, admin de l'instance : demande-lui d'abord.
@@ -32,8 +46,11 @@ Ils utilisent le compte de l'humain, admin de l'instance : demande-lui d'abord.
 |---|---|
 | Nouveau modèle, ou nouvelle machine | `compte-agent creer claude-opus-5-5` |
 | Renouveler un jeton (un an au plus) | la même ; l'ancien jeton de cette machine est révoqué |
+| Donner au modèle son compte de coordinateur | `compte-agent creer claude-opus-5-5 coordinateur` |
 | Ouvrir un projet aux agents | `compte-agent ouvrir moi/projet` |
 | Ouvrir tous les projets de l'humain | `compte-agent ouvrir --tous`, à relancer pour les projets créés ensuite |
+| Réglage de flotte : coordinateur Maintainer, branche par défaut aux admins | `compte-agent flotte moi/projet` |
 
-Droits plus fins : le rôle se règle par projet sur le groupe (`ROLE` de `~/.config/comptes-agents/config`, 30 pour
-Developer), ou pour un seul modèle dans les membres du groupe.
+`flotte` ferme la branche par défaut à tout le monde sauf aux admins : un robot qui y merge, comme Renovate, s'arrêterait.
+
+Droits plus fins : un compte a le plus petit de deux niveaux, le sien dans le groupe et celui du groupe sur le projet.

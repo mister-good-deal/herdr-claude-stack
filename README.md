@@ -128,6 +128,8 @@ GitLab de ce modèle : « Claude - Opus 5.5 », « Claude - Sonnet 5.5 »… L'a
 
 - **Comptes** : des comptes de service GitLab, réunis dans un groupe. Le rôle du groupe sur chaque projet fixe ce que les
   agents peuvent faire.
+- **Coordinateur** : le modèle qui mène une flotte a un second compte, Maintainer, à qui la branche par défaut reste
+  fermée (`compte-agent flotte`).
 - **Jetons** : dans le trousseau du bureau (libsecret), jamais dans un fichier ni dans l'environnement du shell.
 - **Pas de repli** : un modèle sans compte ne peut ni signer ni appeler `glab`. Les commandes `!` de l'humain restent les
   siennes, et `COMPTE_HUMAIN=1` emprunte son compte pour un geste qu'il demande.
@@ -138,7 +140,7 @@ GitLab de ce modèle : « Claude - Opus 5.5 », « Claude - Sonnet 5.5 »… L'a
 
   ```bash
   mkdir -p ~/.config/comptes-agents
-  printf 'HOTE=gitlab.exemple.fr\nGROUPE=agents-ia\nROLE=30\n' > ~/.config/comptes-agents/config
+  printf 'HOTE=gitlab.exemple.fr\nGROUPE=agents-ia\n' > ~/.config/comptes-agents/config
   plugins/identite/bin/compte-agent creer claude-opus-5-5
   plugins/identite/bin/compte-agent ouvrir moi/mon-projet
   ```

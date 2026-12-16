@@ -6,6 +6,9 @@ const enCompte = (modele: string) => modele.replace(/\[.*\]$/, '').replace(/-\d{
 // Ce qui signe ou s'authentifie : refusé tant que le modèle n'a pas de compte, au lieu de partir au nom de l'humain.
 const SIGNE = /(^|[\s;&|(])(glab\s|git\s[^;&|]*\b(commit|push|merge|rebase|cherry-pick|revert|tag|am)\b)/
 
+// Un Maintainer peut retirer la protection qui réserve master à l'humain : GitLab ne l'empêche pas, ce garde-fou si.
+const DEPROTEGE = /protected_branches[\s\S]*(-X|--method|-f|-F|--field|--raw-field|--input)\b|(-X|--method)[\s\S]*protected_branches/
+
 // Appels en cours : l'identité est retirée après le dernier, pour que les commandes `!` de l'humain restent les siennes.
 let enCours = 0
 
@@ -15,17 +18,25 @@ export const register: Register = on => {
   // milliseconde peuvent échanger leur nom. À passer dans la commande si ça se voit un jour.
   on('tool.run', { tool: 'Bash' }, async ($, e, next) => {
     const agent = e.agentId ? (await $.agent.list()).find(a => a.id === e.agentId) : undefined
-    const compte = enCompte(agent?.model ?? await $.session.model())
-    const config = `${await $.env.get('HOME')}/.config/comptes-agents/${compte}.gitconfig`
+    const home = await $.env.get('HOME')
+    const modele = enCompte(agent?.model ?? await $.session.model())
+    // Le rôle de coordinateur est celui de la session : ses sous-agents gardent leur compte ordinaire.
+    const coordonne = !e.agentId && await $.fs.exists(`${home}/.local/state/comptes-agents/${await $.session.id()}`)
+    const compte = coordonne ? `${modele}-coordinateur` : modele
+    const config = `${home}/.config/comptes-agents/${compte}.gitconfig`
 
     if (!(await $.fs.exists(config))) {
       if (SIGNE.test(e.command) && !e.command.includes('COMPTE_HUMAIN=1')) {
         return {
           deny: `identite : ${compte} n'a pas de compte sur cette machine. Demande à l'humain son accord, puis lance `
-            + `« compte-agent creer ${compte} ».`,
+            + `« compte-agent creer ${modele}${coordonne ? ' coordinateur' : ''} ».`,
         }
       }
       return next(e)
+    }
+
+    if (DEPROTEGE.test(e.command) && !e.command.includes('COMPTE_HUMAIN=1')) {
+      return { deny: "identite : la protection des branches est à l'humain. Demande-lui de la changer." }
     }
 
     enCours++
