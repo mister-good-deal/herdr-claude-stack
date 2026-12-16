@@ -130,13 +130,13 @@ GitLab de ce modèle : « Claude - Opus 5.5 », « Claude - Sonnet 5.5 »… L'a
   agents peuvent faire.
 - **Coordinateur** : le modèle qui mène une flotte a un second compte, Maintainer, à qui la branche par défaut reste
   fermée (`compte-agent flotte`).
-- **Jetons** : dans le trousseau du bureau (libsecret), jamais dans un fichier ni dans l'environnement du shell.
+- **Jetons** : un par modèle et par machine, dans le trousseau du bureau (libsecret, ou celui de macOS), jamais dans un fichier ni dans l'environnement du shell.
 - **Pas de repli** : un modèle sans compte ne peut ni signer ni appeler `glab`. Les commandes `!` de l'humain restent les
   siennes, et `COMPTE_HUMAIN=1` emprunte son compte pour un geste qu'il demande.
 - **Ce n'est pas une barrière de sécurité** : les agents tournent sous le même utilisateur Unix que l'humain, et peuvent
   lire ce qu'il peut lire. Le plugin dit qui agit ; il n'enferme personne.
 - **GitHub** : les commits portent le nom du modèle, mais `gh` et `git push` gardent le compte de l'humain.
-- **Installer** : GitLab avec un compte admin, `glab`, `jq`, `secret-tool` (Linux seulement pour l'instant), puis :
+- **Installer** : GitLab avec un compte admin, `glab`, `jq`, `secret-tool` sous Linux (macOS a déjà `security`), puis, sur chaque machine :
 
   ```bash
   mkdir -p ~/.config/comptes-agents

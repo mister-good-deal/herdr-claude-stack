@@ -44,15 +44,16 @@ export const register: Register = on => {
     try {
       await $.env.set('AGENT_COMPTE', compte)
       await $.env.set('GIT_CONFIG_GLOBAL', config)
-      // Une config glab sans jeton : seul le shim en fournit un. Sans lui (session ouverte avant le plugin, /usr/bin/glab
-      // appelé à la main), glab répond 401 au lieu d'agir sous le compte de l'humain.
-      await $.env.set('GLAB_CONFIG_DIR', `${home}/.config/comptes-agents/glab`)
+      // Un faux jeton, que seul le shim remplace par le bon. Sans lui (session ouverte avant le plugin, /usr/bin/glab appelé
+      // à la main), glab répond 401 au lieu d'agir sous le compte de l'humain : cette variable passe avant sa config et
+      // avant son trousseau.
+      await $.env.set('GITLAB_TOKEN', 'sans-compte')
       return await next(e)
     } finally {
       if (--enCours === 0) {
         await $.env.set('AGENT_COMPTE', undefined)
         await $.env.set('GIT_CONFIG_GLOBAL', undefined)
-        await $.env.set('GLAB_CONFIG_DIR', undefined)
+        await $.env.set('GITLAB_TOKEN', undefined)
       }
     }
   }).catch(($, e, next) => next(e)) // une identité cassée ne bloque pas le shell

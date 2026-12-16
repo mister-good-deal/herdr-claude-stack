@@ -15,7 +15,7 @@ const moteur = (on: any, session: string, coordinateur = false) => {
   on('session.model', () => ({ value: session }))
   on('agent.list', () => ({ value: [{ id: 'a1', description: '', type: 'general-purpose', status: 'running', cwd: '/', model: 'claude-sonnet-5-5' }] }))
   on('tool.run', { tool: 'Bash' }, ($: any, e: any) => {
-    vus.push(`${env.AGENT_COMPTE ?? 'humain'}|${env.GIT_CONFIG_GLOBAL ?? '-'}|${env.GLAB_CONFIG_DIR ?? '-'}`)
+    vus.push(`${env.AGENT_COMPTE ?? 'humain'}|${env.GIT_CONFIG_GLOBAL ?? '-'}|${env.GITLAB_TOKEN ?? '-'}`)
     return { result: { stdout: 'ok', stderr: '', interrupted: false } }
   })
   return { env, vus }
@@ -26,12 +26,12 @@ test('la session et son sous-agent ont chacun leur compte, retiré après la com
   await $.tool.call({ tool: 'Bash', command: 'git commit -m x' })
   await $.tool.call({ tool: 'Bash', command: 'glab mr list', agentId: 'a1' } as never)
   expect(vus).toEqual([
-    'claude-opus-5-5|/h/.config/comptes-agents/claude-opus-5-5.gitconfig|/h/.config/comptes-agents/glab',
-    'claude-sonnet-5-5|/h/.config/comptes-agents/claude-sonnet-5-5.gitconfig|/h/.config/comptes-agents/glab',
+    'claude-opus-5-5|/h/.config/comptes-agents/claude-opus-5-5.gitconfig|sans-compte',
+    'claude-sonnet-5-5|/h/.config/comptes-agents/claude-sonnet-5-5.gitconfig|sans-compte',
   ])
   expect(env.AGENT_COMPTE).toBe(undefined)
   expect(env.GIT_CONFIG_GLOBAL).toBe(undefined)
-  expect(env.GLAB_CONFIG_DIR).toBe(undefined)
+  expect(env.GITLAB_TOKEN).toBe(undefined)
 })
 
 test('le coordinateur a son compte, pas ses sous-agents, et ne touche pas aux protections', async ($, on) => {
@@ -53,6 +53,6 @@ test('sans compte, signer est refusé et le reste passe', async ($, on) => {
   expect(vus).toEqual([])
   for (const command of ['git status', 'git log --oneline', 'ls', 'COMPTE_HUMAIN=1 glab mr merge 3'])
     await $.tool.call({ tool: 'Bash', command })
-  const absent = 'claude-opus-6|/h/.config/comptes-agents/claude-opus-6.gitconfig|/h/.config/comptes-agents/glab'
+  const absent = 'claude-opus-6|/h/.config/comptes-agents/claude-opus-6.gitconfig|sans-compte'
   expect(vus).toEqual([absent, absent, absent, 'humain|-|-'])
 })
