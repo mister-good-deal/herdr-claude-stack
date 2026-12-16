@@ -28,7 +28,12 @@
       "name": "tablette",
       "source": "./plugins/tablette",
       "description": "Une tablette reMarkable comme tableau blanc de la session : lire la page ouverte, y dessiner en encre native, y poser une capture à annoter, et recevoir les demandes que l'humain écrit dessus au stylet."
+    },
+    {
+      "name": "identite",
+      "source": "./plugins/identite",
+      "description": "Un compte GitLab et une signature git par modèle : chaque commande d'un agent part sous le compte du modèle qui la lance, sous-agents compris, jamais sous celui de l'humain."
     }
   ],
-  "description": "Flotte d’agents Claude Code dans herdr (coordinateur et lieutenants), vitrine pour montrer à l’humain des images et des écrans vivants via terminal-browser, chantier pour mener feature, bug et idée sur Spec-Kit jusqu’à la MR, et usage-limits pour suivre compte, contexte et limites d’abonnement dans le footer."
+  "description": "Flotte d’agents Claude Code dans herdr (coordinateur et lieutenants), vitrine pour montrer à l’humain des images et des écrans vivants via terminal-browser, chantier pour mener feature, bug et idée sur Spec-Kit jusqu’à la MR, identite pour que chaque modèle agisse sous son propre compte GitLab, et usage-limits pour suivre compte, contexte et limites d’abonnement dans le footer."
 }

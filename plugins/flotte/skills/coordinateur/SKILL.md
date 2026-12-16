@@ -16,6 +16,9 @@ son travail à son lieutenant, et un lieutenant ne parle qu'au coordinateur.
 d'instructions du projet (`AGENTS.md` ou `CLAUDE.md`), son protocole de flotte s'il en a un (par exemple
 `doc/agents/protocole-herdr.md`) et le brief de la release en cours. Cette skill ne donne que la mécanique.
 
+Si la commande `compte-agent` existe (plugin `identite`), commence par `compte-agent coordinateur` : tes gestes GitLab
+partent alors sous ton compte de coordinateur, et pas sous celui d'un agent ordinaire.
+
 Les scripts sont à côté de ce fichier, dans le dossier de base de la skill, que Claude Code indique au chargement. Ci-dessous,
 `$SKILL` désigne ce dossier.
 

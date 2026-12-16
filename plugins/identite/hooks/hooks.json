@@ -1,0 +1,12 @@
+{
+  "modules": ["./register.tsx"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "echo \"export PATH=\\\"${CLAUDE_PLUGIN_ROOT}/shims:\\$PATH\\\"\" >> \"$CLAUDE_ENV_FILE\"" }
+        ]
+      }
+    ]
+  }
+}

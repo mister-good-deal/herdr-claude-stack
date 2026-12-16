@@ -15,6 +15,7 @@ Les plugins sont écrits en français et tirés d'un vrai projet. Ils supposent 
 | **`vitrine`** | skills `montrer`, `lire`, `carte`, `apercu` et `disposition` | montrer à l'humain des images côte à côte, un document markdown en thème Nord (pages de validation comprises), une carte à zoom sémantique pour relire une MR sur un seul écran, ou un écran vivant de l'app web qu'il peut cliquer, dans terminal-browser à droite ; disposer l'onglet herdr pour lire, comparer des variantes ou suivre des journaux |
 | **`chantier`** | skills `dev-workflow`, `bug-workflow` et `idea-workflow` | mener une feature, un bug ou une idée sur Spec-Kit 1.2+, de la description à la MR, avec des gates humaines montrées en page |
 | **`tablette`** | skills `ecouter`, `dessiner` et `regarder` | se servir d'une tablette reMarkable comme tableau blanc de la session : lire le croquis de l'humain, dessiner un schéma en encre native sur sa page, y poser une capture à annoter, et recevoir les demandes qu'il écrit au stylet |
+| **`identite`** | skill `compte`, script `compte-agent`, identité par commande (mod) | donner à chaque modèle son compte GitLab et sa signature git, pour voir d'un coup d'œil qui a fait quoi |
 | **`usage-limits`** | footer (mod) | voir le compte et son forfait, les messages envoyés, le contexte, la fenêtre d'auto-compact, les limites d'abonnement, le modèle et son effort sans quitter la conversation |
 
 ## Installer
@@ -119,6 +120,30 @@ Trois garde-fous sur le shell :
 - `herdr agent prompt` ne vise qu'un lieutenant (`lt-…`) ;
 - son message ne commence jamais par `!`, que le pane du lieutenant lancerait comme commande shell ;
 - `pkill` et `killall` sont refusés : un processus s'arrête par son PID.
+
+## Le plugin `identite`
+
+Avant chaque commande Bash, il regarde quel modèle la lance, sous-agents compris, et règle `git` et `glab` sur le compte
+GitLab de ce modèle : « Claude - Opus 5.5 », « Claude - Sonnet 5.5 »… L'agent n'a rien à activer.
+
+- **Comptes** : des comptes de service GitLab, réunis dans un groupe. Le rôle du groupe sur chaque projet fixe ce que les
+  agents peuvent faire.
+- **Coordinateur** : le modèle qui mène une flotte a un second compte, Maintainer, à qui la branche par défaut reste
+  fermée (`compte-agent flotte`).
+- **Jetons** : dans le trousseau du bureau (libsecret), jamais dans un fichier ni dans l'environnement du shell.
+- **Pas de repli** : un modèle sans compte ne peut ni signer ni appeler `glab`. Les commandes `!` de l'humain restent les
+  siennes, et `COMPTE_HUMAIN=1` emprunte son compte pour un geste qu'il demande.
+- **Ce n'est pas une barrière de sécurité** : les agents tournent sous le même utilisateur Unix que l'humain, et peuvent
+  lire ce qu'il peut lire. Le plugin dit qui agit ; il n'enferme personne.
+- **GitHub** : les commits portent le nom du modèle, mais `gh` et `git push` gardent le compte de l'humain.
+- **Installer** : GitLab avec un compte admin, `glab`, `jq`, `secret-tool` (Linux seulement pour l'instant), puis :
+
+  ```bash
+  mkdir -p ~/.config/comptes-agents
+  printf 'HOTE=gitlab.exemple.fr\nGROUPE=agents-ia\n' > ~/.config/comptes-agents/config
+  plugins/identite/bin/compte-agent creer claude-opus-5-5
+  plugins/identite/bin/compte-agent ouvrir moi/mon-projet
+  ```
 
 ## Le mod `usage-limits`
 
