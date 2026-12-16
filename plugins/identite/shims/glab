@@ -5,7 +5,7 @@ set -euo pipefail
 while read -r vrai; do [[ $vrai == */shims/glab ]] || break; done < <(type -aP glab)
 [[ -n ${vrai:-} && $vrai != */shims/glab ]] || { echo "identite : glab n'est pas installé" >&2; exit 127; }
 if [[ -z ${AGENT_COMPTE:-} || -n ${COMPTE_HUMAIN:-} ]]; then
-    unset GLAB_CONFIG_DIR   # celle que le mod a posée, sans jeton
+    unset GITLAB_TOKEN   # le faux, posé par le mod
 else
     . "$HOME/.config/comptes-agents/config"
     . "$(dirname "$0")/../trousseau.sh"
