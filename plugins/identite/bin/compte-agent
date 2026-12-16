@@ -7,13 +7,15 @@
 #   compte-agent ouvrir <projet>…      les agents y sont Developer, coordinateur compris (--tous : tous tes projets)
 #   compte-agent flotte <projet>…      le coordinateur y est Maintainer, et la branche par défaut n'est plus qu'à l'humain
 # « creer », « ouvrir » et « flotte » agissent avec le compte de l'humain, admin de l'instance : il doit être d'accord.
-# Réglages : ~/.config/comptes-agents/config (HOTE=gitlab.exemple.fr, GROUPE=agents-ia).
-# Les jetons sont dans le trousseau du bureau (libsecret), jamais dans un fichier.
+# Réglages : ~/.config/comptes-agents/config (HOTE=gitlab.exemple.fr, GROUPE=agents-ia, MACHINE= pour nommer ses jetons
+# autrement que par son nom d'hôte). Les jetons sont dans le trousseau du bureau, jamais dans un fichier.
+# Tourne aussi avec le bash 3.2 et les outils BSD de macOS.
 set -euo pipefail
 DOSSIER=$HOME/.config/comptes-agents
 [[ -f $DOSSIER/config ]] || { echo "compte-agent : $DOSSIER/config manque (HOTE=, GROUPE=)" >&2; exit 2; }
 GROUPE=agents-ia
 . "$DOSSIER/config"
+. "$(dirname "$0")/../trousseau.sh"
 # Niveaux d'accès GitLab. Un compte a le plus petit des deux : son niveau dans le groupe, celui du groupe sur le projet.
 DEVELOPER=30 MAINTAINER=40 ADMIN=60
 SESSIONS=$HOME/.local/state/comptes-agents   # même chemin que dans hooks/register.tsx
@@ -21,19 +23,18 @@ SESSIONS=$HOME/.local/state/comptes-agents   # même chemin que dans hooks/regis
 humain() { env -u GITLAB_TOKEN -u AGENT_COMPTE -u GLAB_CONFIG_DIR GITLAB_HOST="$HOTE" "$(vrai_glab)" "$@"; }
 vrai_glab() { type -aP glab | grep -v '/shims/glab$' | head -1; }
 enc() { jq -rn --arg v "$1" '$v|@uri'; }
-jeton() {
-    secret-tool lookup service comptes-agents hote "$HOTE" compte "$1" \
-        || { echo "compte-agent : pas de jeton pour $1 dans le trousseau (verrouillé, ou « compte-agent creer $1 »)" >&2; return 1; }
-}
 en_compte() { sed -E 's/\[.*\]$//; s/-[0-9]{8}$//' <<<"$1"; }
 # claude-opus-5-5 → Claude - Opus 5.5
-en_nom() { sed -E 's/^claude-([a-z]+)-?(.*)$/\1 \2/; s/-/./g; s/^(.)/\U\1/; s/ $//; s/^/Claude - /' <<<"$1"; }
+en_nom() {
+    jq -rn --arg c "$1" '$c | split("-")[1:] | "Claude - " + (.[0][:1] | ascii_upcase) + .[0][1:]
+        + (if length > 1 then " " + (.[1:] | join(".")) else "" end)'
+}
 
 creer() {
-    local compte nom id email groupe expire reponse nouveau machine niveau=$DEVELOPER
+    local compte nom id email groupe expire reponse nouveau jeton machine niveau=$DEVELOPER
     compte=$(en_compte "$1")
     [[ $compte =~ ^claude-[a-z]+(-[0-9]+)*$ ]] || { echo "compte-agent : modèle inattendu : $1" >&2; exit 2; }
-    nom=$(en_nom "$compte") machine=$(hostname -s)
+    nom=$(en_nom "$compte") machine=${MACHINE:-$(hostname -s)}
     case ${2:-} in
         '') ;;
         coordinateur) compte+=-coordinateur nom+=" (coordinateur)" niveau=$MAINTAINER ;;
@@ -48,11 +49,15 @@ creer() {
     humain api "groups/$groupe/members/$id" > /dev/null 2>&1 \
         || humain api "groups/$groupe/members" -X POST -f user_id="$id" -f access_level="$niveau" > /dev/null
 
-    expire=$(date -d '+364 days' +%F)
+    expire=$(jq -rn 'now + 364 * 86400 | strftime("%Y-%m-%d")')
     reponse=$(jq -n --arg n "$machine" --arg e "$expire" '{name: $n, scopes: ["api"], expires_at: $e}' \
         | humain api "users/$id/personal_access_tokens" -X POST -H 'Content-Type: application/json' --input -)
     nouveau=$(jq -er .id <<<"$reponse")
-    jq -ej .token <<<"$reponse" | secret-tool store --label="GitLab $HOTE : $nom" service comptes-agents hote "$HOTE" compte "$compte"
+    jeton=$(jq -er .token <<<"$reponse")
+    if ! ecrire_jeton "$compte" "$jeton" || [[ $(lire_jeton "$compte") != "$jeton" ]]; then
+        humain api "personal_access_tokens/$nouveau" -X DELETE > /dev/null
+        echo "compte-agent : trousseau fermé, jeton neuf révoqué. Sur macOS, lance-moi depuis un pane herdr." >&2; exit 1
+    fi
     # L'ancien jeton de cette machine ne part qu'une fois le nouveau rangé.
     humain api "personal_access_tokens?user_id=$id&state=active&per_page=100" \
         | jq -r --arg n "$machine" --argjson i "$nouveau" '.[] | select(.name == $n and .id != $i) | .id' \
@@ -96,8 +101,10 @@ ouvrir() {
     local projet projets=("$@")
     if [[ $1 == --tous ]]; then
         # Les projets d'une flotte gardent leur réglage.
-        mapfile -t projets < <(humain api --paginate 'projects?owned=true&archived=false&per_page=100' \
+        projets=()
+        while IFS= read -r projet; do projets+=("$projet"); done < <(humain api --paginate 'projects?owned=true&archived=false&per_page=100' \
             | jq -r --arg g "$GROUPE" '.[] | select(any(.shared_with_groups[]?; .group_full_path == $g) | not) | .path_with_namespace')
+        [[ ${#projets[@]} -gt 0 ]] || { echo "tous les projets sont déjà ouverts"; return; }
     fi
     for projet in "${projets[@]}"; do partager "$projet" $DEVELOPER; echo "ouvert : $projet (Developer)"; done
 }
@@ -152,5 +159,5 @@ case ${1:-qui} in
         [[ $3 == get ]] || exit 0
         if [[ -n ${COMPTE_HUMAIN:-} ]]; then humain auth git-credential get; exit; fi
         secret=$(jeton "$2"); printf 'username=%s\npassword=%s\n' "$2" "$secret" ;;
-    *) sed -n '2,13p' "$0" >&2; exit 2 ;;
+    *) sed -n '2,15p' "$0" >&2; exit 2 ;;
 esac

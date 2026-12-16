@@ -1,6 +1,6 @@
 {
   "name": "identite",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Un compte GitLab et une signature git par modèle : chaque commande d'un agent part sous le compte du modèle qui la lance, sous-agents compris, jamais sous celui de l'humain.",
   "author": { "name": "Romain Laneuville" },
   "license": "MIT"

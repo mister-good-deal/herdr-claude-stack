@@ -8,8 +8,8 @@ if [[ -z ${AGENT_COMPTE:-} || -n ${COMPTE_HUMAIN:-} ]]; then
     unset GLAB_CONFIG_DIR   # celle que le mod a posée, sans jeton
 else
     . "$HOME/.config/comptes-agents/config"
-    GITLAB_TOKEN=$(secret-tool lookup service comptes-agents hote "$HOTE" compte "$AGENT_COMPTE") \
-        || { echo "identite : pas de jeton pour $AGENT_COMPTE dans le trousseau (verrouillé, ou « compte-agent creer $AGENT_COMPTE »)" >&2; exit 1; }
+    . "$(dirname "$0")/../trousseau.sh"
+    GITLAB_TOKEN=$(jeton "$AGENT_COMPTE")
     GITLAB_HOST=$HOTE   # imposé : hors d'un dépôt, glab enverrait sinon le jeton à gitlab.com
     export GITLAB_TOKEN GITLAB_HOST GLAB_SEND_TELEMETRY=false
 fi
