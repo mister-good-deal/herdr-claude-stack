@@ -18,7 +18,7 @@ GROUPE=agents-ia
 DEVELOPER=30 MAINTAINER=40 ADMIN=60
 SESSIONS=$HOME/.local/state/comptes-agents   # même chemin que dans hooks/register.tsx
 
-humain() { env -u GITLAB_TOKEN -u AGENT_COMPTE GITLAB_HOST="$HOTE" "$(vrai_glab)" "$@"; }
+humain() { env -u GITLAB_TOKEN -u AGENT_COMPTE -u GLAB_CONFIG_DIR GITLAB_HOST="$HOTE" "$(vrai_glab)" "$@"; }
 vrai_glab() { type -aP glab | grep -v '/shims/glab$' | head -1; }
 enc() { jq -rn --arg v "$1" '$v|@uri'; }
 jeton() {
@@ -76,6 +76,7 @@ creer() {
 [includeIf "hasconfig:remote.*.url:https://github.com/**"]
 	path = github.inc
 FIN
+    GLAB_CONFIG_DIR=$DOSSIER/glab "$(vrai_glab)" config set git_protocol https --host "$HOTE" 2> /dev/null
     # Sur GitHub, cette adresse affiche le compte public « claude » ; celle de GitLab n'y voudrait rien dire.
     printf '[user]\n\temail = noreply@anthropic.com\n' > "$DOSSIER/github.inc"
     echo "$nom (@$compte, id $id) : jeton de $machine valable jusqu'au $expire"

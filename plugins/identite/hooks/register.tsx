@@ -26,13 +26,14 @@ export const register: Register = on => {
     const config = `${home}/.config/comptes-agents/${compte}.gitconfig`
 
     if (!(await $.fs.exists(config))) {
-      if (SIGNE.test(e.command) && !e.command.includes('COMPTE_HUMAIN=1')) {
+      if (e.command.includes('COMPTE_HUMAIN=1')) return next(e)
+      if (SIGNE.test(e.command)) {
         return {
           deny: `identite : ${compte} n'a pas de compte sur cette machine. Demande à l'humain son accord, puis lance `
             + `« compte-agent creer ${modele}${coordonne ? ' coordinateur' : ''} ».`,
         }
       }
-      return next(e)
+      // Le reste passe, avec la config absente : un script qui commite ou appelle glab échoue, lui aussi.
     }
 
     if (DEPROTEGE.test(e.command) && !e.command.includes('COMPTE_HUMAIN=1')) {
@@ -43,11 +44,15 @@ export const register: Register = on => {
     try {
       await $.env.set('AGENT_COMPTE', compte)
       await $.env.set('GIT_CONFIG_GLOBAL', config)
+      // Une config glab sans jeton : seul le shim en fournit un. Sans lui (session ouverte avant le plugin, /usr/bin/glab
+      // appelé à la main), glab répond 401 au lieu d'agir sous le compte de l'humain.
+      await $.env.set('GLAB_CONFIG_DIR', `${home}/.config/comptes-agents/glab`)
       return await next(e)
     } finally {
       if (--enCours === 0) {
         await $.env.set('AGENT_COMPTE', undefined)
         await $.env.set('GIT_CONFIG_GLOBAL', undefined)
+        await $.env.set('GLAB_CONFIG_DIR', undefined)
       }
     }
   }).catch(($, e, next) => next(e)) // une identité cassée ne bloque pas le shell

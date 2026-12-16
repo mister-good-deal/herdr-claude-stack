@@ -21,6 +21,8 @@ compte-agent qui     # le compte actif, les comptes de cette machine, l'expirati
   variable CI. Son accord pour une MR ne vaut pas pour la suivante.
 - **Un refus se dit, il ne se contourne pas.** Un 403 ou un 404 sur un projet veut dire que le groupe des agents n'y a
   pas accès, ou que le geste demande un rôle plus haut : dis à l'humain lequel.
+- **`glab` répond 401 et `type -P glab` donne `/usr/bin/glab`** : la session a été ouverte avant le plugin. Demande à
+  l'humain de la relancer ; `git`, lui, est déjà sous ton compte.
 - **Assigne tes MR à l'humain** (`glab mr create --assignee <lui>`) : elles ne sont plus à son nom, il ne les verrait pas
   dans sa liste.
 
