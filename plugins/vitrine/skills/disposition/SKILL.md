@@ -60,8 +60,8 @@ vues passent en grille ou s'empilent. Il affiche alors une ligne : « Pour plus 
 - Ne jamais lancer la skill pour la pane d'un autre agent. Le script agit sur la pane qui l'appelle (`herdr pane
   current --current`).
 - Agent dans un autre workspace herdr que l'humain (un lieutenant) : l'humain ne regarde pas son onglet. Il envoie
-  plutôt au coordinateur ce qu'il faut montrer, et le coordinateur dispose son propre onglet.
-- Le coordinateur suit ses lieutenants avec `suivi @lt-a @lt-b`. C'est de la lecture seule : rien n'est tapé dans
+  plutôt à son général ce qu'il faut montrer, et le général dispose son propre onglet.
+- Le général suit ses lieutenants avec `suivi @lt-a @lt-b`. C'est de la lecture seule : rien n'est tapé dans
   leurs panes.
 - Pour une seule image ou un markdown sans changer la disposition : skills `montrer` et `lire`.
 

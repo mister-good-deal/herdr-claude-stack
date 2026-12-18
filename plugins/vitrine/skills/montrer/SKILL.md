@@ -29,8 +29,8 @@ chargement :
 - Pour une page HTML qu'on a construite (rapport, schéma), on l'ouvre directement avec
   `terminal-browser open page.html --split right` (skill `terminal-browser`).
 - Pour un écran vivant de l'app, à cliquer ou à piloter : skill `apercu`.
-- Agent dans un autre workspace herdr que l'humain (un lieutenant) : envoie plutôt les chemins des images au
-  coordinateur, qui les montre.
+- Agent dans un autre workspace herdr que l'humain (un lieutenant) : envoie plutôt les chemins des images à
+  ton général, qui les montre.
 - Sous Codex : lance `terminal-browser` avec des permissions élevées, comme le dit la skill `terminal-browser` de Codex.
 
 La seule dépendance est terminal-browser, qui trouve le pane herdr à droite ou le crée.
