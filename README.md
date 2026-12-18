@@ -11,7 +11,7 @@ Les plugins sont écrits en français et tirés d'un vrai projet. Ils supposent 
 
 | Plugin | Contenu | Pour |
 |---|---|---|
-| **`flotte`** | skills `coordinateur` et `lieutenant`, scripts `lancer-lieutenant.sh` et `veille-boite.sh`, config `.claude/flotte.json` par projet, garde-fous (mod) | mener des lieutenants : un par lot, chacun dans son worktree herdr, avec une G1 avant le code, une relecture indépendante, un push et une MR par lot |
+| **`flotte`** | skills `general` et `lieutenant`, scripts `lancer-general.sh`, `lancer-lieutenant.sh` et `veille-boite.sh`, config `.claude/flotte.json` par projet, garde-fous (mod) | mener une flotte sur plusieurs machines : un maréchal, un général par machine, des lieutenants un par lot, chacun dans son worktree herdr, avec une G1 avant le code, une relecture indépendante, un push et une MR par lot |
 | **`vitrine`** | skills `montrer`, `lire`, `carte`, `apercu` et `disposition` | montrer à l'humain des images côte à côte, un document markdown en thème Nord (pages de validation comprises), une carte à zoom sémantique pour relire une MR sur un seul écran, ou un écran vivant de l'app web qu'il peut cliquer, dans terminal-browser à droite ; disposer l'onglet herdr pour lire, comparer des variantes ou suivre des journaux |
 | **`chantier`** | skills `dev-workflow`, `bug-workflow` et `idea-workflow` | mener une feature, un bug ou une idée sur Spec-Kit 1.2+, de la description à la MR, avec des gates humaines montrées en page |
 | **`tablette`** | skills `ecouter`, `dessiner` et `regarder` | se servir d'une tablette reMarkable comme tableau blanc de la session : lire le croquis de l'humain, dessiner un schéma en encre native sur sa page, y poser une capture à annoter, et recevoir les demandes qu'il écrit au stylet |
@@ -43,7 +43,7 @@ claude plugin install tablette --marketplace mister-good-deal/herdr-claude-stack
 - Réponds `y` pour ajouter la marketplace, puis choisis la portée : utilisateur pour tous tes projets, ou projet. Pour
   un projet, l'activation s'écrit dans son `.claude/settings.json` (`enabledPlugins`), et tout clone du projet en
   hérite.
-- Dans une session, les skills s'appellent `flotte:coordinateur`, `flotte:lieutenant`, `vitrine:montrer`,
+- Dans une session, les skills s'appellent `flotte:general`, `flotte:lieutenant`, `vitrine:montrer`,
   `vitrine:lire`, `vitrine:carte`, `vitrine:apercu`, `vitrine:disposition`, `chantier:dev-workflow`,
   `chantier:bug-workflow`, `chantier:idea-workflow`, `tablette:ecouter`, `tablette:dessiner` et `tablette:regarder`.
 - Pour Codex : `./install-codex.sh` lie les skills dans `~/.codex/skills/`.
@@ -51,22 +51,33 @@ claude plugin install tablette --marketplace mister-good-deal/herdr-claude-stack
 ## Ce que fait la flotte
 
 ```
-humain ──► coordinateur ──herdr agent prompt──► lt-<sujet> (worktree, branche, une MR à la fois)
-               ▲                                    │
-               └─────────── SendMessage ────────────┘    (boîte aux lettres si autre machine ou Codex)
+humain ──► maréchal ──herdr --machine <m> agent prompt──► gnrl-<m>     (un général par machine distante)
+              │  ▲                                            │  │
+              │  └──────── boîte aux lettres (ssh) ───────────┘  │
+              └──herdr agent prompt──► lt-<sujet>                └──herdr agent prompt──► lt-<sujet>
+                          (lieutenant ──SendMessage──► son général, sur la même machine)
 ```
 
-- **Le coordinateur** est la session où l'humain tape.
-  - Il lance les lieutenants (`lancer-lieutenant.sh`) et juge leurs G1.
+- **Le maréchal** est la session où l'humain tape, sur sa machine. Il est le général de cette machine, commande les
+  généraux des autres et rend compte directement à l'humain.
+  - Il lance un général par machine distante (`lancer-general.sh <machine>`), dans le Home de la machine, avec le
+    modèle et l'effort de `~/.herdr/flotte.json` (clé `general`).
+  - Il leur écrit par `herdr --machine <m> agent prompt gnrl-<m>`, et lit leurs comptes rendus dans la boîte aux lettres
+    de leur machine (`veille-boite.sh`, par SSH).
+  - **Tout passe par lui** : un général ne parle jamais à un autre général.
+- **Un général** (`gnrl-<machine>`) mène sa machine, comme le coordinateur de la version 0.4 menait un projet.
+  - Lancé dans le Home, il ne charge les règles d'aucun projet : le travail d'un projet part à un lieutenant lancé dans
+    ce projet, et le général lit les règles du projet avant chaque décision.
+  - Il lance ses lieutenants (`lancer-lieutenant.sh`) et juge leurs G1.
   - Il fait relire leurs MR par un sous-agent Opus et vérifie chaque bloquant dans le code.
-  - Il arme les merges et remonte à l'humain ce qui est à lui.
-- **Un lieutenant** travaille un lot dans son worktree.
+  - Il arme les merges et remonte au maréchal ce qui est à l'humain.
+- **Un lieutenant** travaille un lot dans son worktree, sur la machine de son général.
   - Il délègue à ses sous-agents (outil `Agent` de Claude Code), jamais à de nouvelles sessions herdr : la barre herdr
-    de l'humain ne montre que le coordinateur et les lieutenants.
+    d'une machine ne montre que son général et ses lieutenants.
   - Il poste sa G1 avant de coder, passe ses gates et fait UN push, puis rend compte par `SendMessage`.
   - Le message arrive sans toucher à la saisie de l'humain : c'est la raison de ce canal.
-- **Le coordinateur écrit aux lieutenants par `herdr agent prompt`**, dans leur pane, où personne ne tape. Il n'écrit
-  jamais par ce canal vers le pane de l'humain, et le mod `flotte` le refuse.
+- **Les ordres de l'humain passent avant tout**, y compris quand il tape dans le pane d'un général ou d'un lieutenant.
+- **Personne n'écrit par `herdr agent prompt` dans le pane du maréchal**, où l'humain tape : le mod `flotte` le refuse.
 - **Une config par projet** : `.claude/flotte.json`, commité, fixe le modèle et l'effort par défaut des lieutenants et de
   leurs sous-agents.
 
@@ -77,10 +88,10 @@ humain ──► coordinateur ──herdr agent prompt──► lt-<sujet> (work
   }
   ```
 
-  - Le coordinateur la lit avant de lancer un lieutenant. Si elle manque, il la crée avec l'humain, en lui posant les
+  - Le général la lit avant de lancer un lieutenant. Si elle manque, il la crée avec l'humain, en lui posant les
     questions, et `lancer-lieutenant.sh` refuse de lancer sans elle.
-  - Un lieutenant lance ses sous-agents avec `sousAgent`. Si son worktree n'a pas le fichier, il demande les valeurs au
-    coordinateur.
+  - Un lieutenant lance ses sous-agents avec `sousAgent`. Si son worktree n'a pas le fichier, il demande les valeurs à
+    son général.
 - **Les règles du projet passent avant les skills.** Les skills ne gardent que la mécanique et renvoient au fichier
   d'instructions du projet (`AGENTS.md` ou `CLAUDE.md`) pour le rail git, les gates et les fiches.
 
@@ -109,7 +120,7 @@ humain ── stylet ──► tablette reMarkable ◄── SSH ── pont (li
 - **`tablette:ecouter`** : l'humain tape ou écrit au stylet sur la tablette, avec « Claude » pour destinataire ; la
   session reçoit la demande et l'image de la page, répond dans la fenêtre de la tablette ou sur la page.
 - **Rien ne tourne par défaut.** Pas de serveur, pas de démon : chaque geste est une commande, et l'écoute est une
-  tâche de fond que la session lance quand l'humain le demande. Dans une flotte, seul le coordinateur écoute.
+  tâche de fond que la session lance quand l'humain le demande. Dans une flotte, seul le maréchal écoute.
 - **Prérequis** : le pont de la tablette, un dépôt à part qui sait joindre la tablette de l'humain et l'interface
   qu'il y ajoute. La variable `TABLETTE_PONT` désigne son dossier (celui qui contient `outils/tablette.sh`) ; il lui
   faut `uv`, `ssh` avec la clé de la tablette, un chemin réseau vers elle (Tailscale, ou USB) et `pdftoppm`.
@@ -117,7 +128,9 @@ humain ── stylet ──► tablette reMarkable ◄── SSH ── pont (li
 ## Le mod de `flotte`
 
 Trois garde-fous sur le shell :
-- `herdr agent prompt` ne vise qu'un lieutenant (`lt-…`) ;
+- `herdr agent prompt` vise un lieutenant (`lt-…`), ou un général (`gnrl-…`) si c'est le maréchal qui écrit : les
+  lanceurs posent `FLOTTE_ROLE` dans la session d'un général et d'un lieutenant, et le mod refuse alors un prompt vers
+  un général ;
 - son message ne commence jamais par `!`, que le pane du lieutenant lancerait comme commande shell ;
 - `pkill` et `killall` sont refusés : un processus s'arrête par son PID.
 
@@ -128,7 +141,7 @@ GitLab de ce modèle : « Claude - Opus 5.5 », « Claude - Sonnet 5.5 »… L'a
 
 - **Comptes** : des comptes de service GitLab, réunis dans un groupe. Le rôle du groupe sur chaque projet fixe ce que les
   agents peuvent faire.
-- **Coordinateur** : le modèle qui mène une flotte a un second compte, Maintainer, à qui la branche par défaut reste
+- **Coordinateur** : le modèle qui mène une flotte (maréchal ou général) a un second compte, Maintainer, à qui la branche par défaut reste
   fermée (`compte-agent flotte`).
 - **Jetons** : un par modèle et par machine, dans le trousseau du bureau (libsecret, ou celui de macOS), jamais dans un fichier ni dans l'environnement du shell.
 - **Pas de repli** : un modèle sans compte ne peut ni signer ni appeler `glab`. Les commandes `!` de l'humain restent les

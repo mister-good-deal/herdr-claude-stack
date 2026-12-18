@@ -34,8 +34,8 @@ utilisent.
 ## Claude Code
 
 - **Canal entre sessions.** `SendMessage` relie les sessions Claude Code d'une même machine. Un message arrive dans la
-  conversation sans toucher à la saisie de l'humain. C'est par ce canal que les lieutenants rendent compte au
-  coordinateur.
+  conversation sans toucher à la saisie de l'humain. C'est par ce canal que les lieutenants rendent compte à
+  leur général. Entre machines, les généraux écrivent au maréchal par une boîte aux lettres.
 - **Mode auto.** Le classifieur de permissions ne connaît pas votre façon de travailler : décris-la-lui dans
   `~/.claude/settings.json`, section `autoMode` (`environment` et `allow`).
   - Écris-y la flotte : qui pilote qui, depuis quels dossiers.
@@ -48,7 +48,7 @@ utilisent.
 
   ```json
   "autoMode": {
-    "environment": ["$defaults", "**Flotte d'agents**: une session coordinateur pilote des lieutenants Claude Code dans des worktrees herdr ; ils se parlent par herdr agent prompt et SendMessage."],
+    "environment": ["$defaults", "**Flotte d'agents**: le maréchal (session de l'humain) commande un général par machine (gnrl-<machine>, par herdr --machine), et chaque général des lieutenants Claude Code dans des worktrees herdr ; ils se parlent par herdr agent prompt, SendMessage et, entre machines, une boîte aux lettres ~/.herdr/mail/."],
     "allow": ["$defaults", "Dans un worktree de la flotte, pousser sa branche de lot et ouvrir sa MR vers la release courante est routinier."]
   }
   ```

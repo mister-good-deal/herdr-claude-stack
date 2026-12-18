@@ -73,8 +73,8 @@ onglets voisins. Une fois la réponse donnée, on ferme les onglets : `terminal-
   ce qu'on attend de l'humain : une relecture, un choix.
 - Pour relire dans le terminal plutôt que dans le navigateur : `mdcat --columns 120 -p fichier.md` dans un pane herdr à
   droite (`herdr pane split <pane> --direction right`, puis `herdr pane run <nouveau pane> "…"`).
-- Agent dans un autre workspace herdr que l'humain (un lieutenant) : envoie plutôt le chemin du fichier au
-  coordinateur, qui le montre.
+- Agent dans un autre workspace herdr que l'humain (un lieutenant) : envoie plutôt le chemin du fichier à
+  ton général, qui le montre.
 - Pour des images : skill `montrer`. Pour un écran vivant de l'app : skill `apercu`.
 
 La seule dépendance est terminal-browser, qui trouve le pane herdr à droite ou le crée.
