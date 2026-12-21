@@ -28,8 +28,8 @@ APERCU_DIR=frontend                                    # relatif à la racine, o
 APERCU_CMD='npm run dev -- --port $PORT --strictPort'  # $PORT vaut le port du worktree
 ```
 
-**Un agent hors du workspace de l'humain**, par exemple un lieutenant, utilise `--serve`. Il envoie ensuite au
-coordinateur chaque URL, avec une ligne qui décrit la variante. Le coordinateur l'ouvre chez l'humain :
+**Un agent hors du workspace de l'humain**, par exemple un lieutenant, utilise `--serve`. Il envoie ensuite à
+son général chaque URL, avec une ligne qui décrit la variante. Le général l'ouvre chez l'humain :
 `terminal-browser new-tab --browser <clé> <url>`, la clé étant donnée par `terminal-browser ls --all`.
 
 ## Piloter l'écran

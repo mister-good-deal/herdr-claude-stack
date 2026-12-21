@@ -19,7 +19,7 @@ nœud d'où l'on vient.
   `../lire/nord.css`.
 - Seuls `marked`, `highlight.js` et `mermaid` (pour un bloc ` ```mermaid ` dans une feuille) viennent d'un CDN, en
   versions figées.
-- Lieutenant dans un autre workspace que l'humain : écris la page, puis envoie son chemin au coordinateur, qui l'ouvre.
+- Lieutenant dans un autre workspace que l'humain : écris la page, puis envoie son chemin à ton général, qui l'ouvre.
 
 ## Une bulle
 

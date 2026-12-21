@@ -7,7 +7,7 @@
     {
       "name": "flotte",
       "source": "./plugins/flotte",
-      "description": "Coordinateur et lieutenants : une flotte d'agents Claude Code dans herdr, un worktree par lot, G1 avant le code, relecture Opus, canal SendMessage."
+      "description": "Maréchal, généraux et lieutenants : une flotte d'agents Claude Code dans herdr, un général par machine, un worktree par lot, G1 avant le code, relecture Opus."
     },
     {
       "name": "vitrine",
@@ -35,5 +35,5 @@
       "description": "Un compte GitLab et une signature git par modèle : chaque commande d'un agent part sous le compte du modèle qui la lance, sous-agents compris, jamais sous celui de l'humain."
     }
   ],
-  "description": "Flotte d’agents Claude Code dans herdr (coordinateur et lieutenants), vitrine pour montrer à l’humain des images et des écrans vivants via terminal-browser, chantier pour mener feature, bug et idée sur Spec-Kit jusqu’à la MR, identite pour que chaque modèle agisse sous son propre compte GitLab, et usage-limits pour suivre compte, contexte et limites d’abonnement dans le footer."
+  "description": "Flotte d’agents Claude Code dans herdr (maréchal, généraux et lieutenants), vitrine pour montrer à l’humain des images et des écrans vivants via terminal-browser, chantier pour mener feature, bug et idée sur Spec-Kit jusqu’à la MR, identite pour que chaque modèle agisse sous son propre compte GitLab, et usage-limits pour suivre compte, contexte et limites d’abonnement dans le footer."
 }

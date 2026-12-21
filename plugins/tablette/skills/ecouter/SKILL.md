@@ -19,8 +19,8 @@ par la variable `TABLETTE_PONT`.
 
 ## Qui écoute
 
-- **Une seule session : celle où l'humain tape.** Dans une flotte, c'est le coordinateur. Un lieutenant n'écoute
-  jamais ; si une demande le concerne, le coordinateur la lui transmet.
+- **Une seule session : celle où l'humain tape.** Dans une flotte, c'est le maréchal. Un lieutenant n'écoute
+  jamais ; si une demande le concerne, le maréchal la lui transmet.
 - **Seulement sur demande de l'humain.** Ne lance pas l'écoute de toi-même, même si la tâche s'y prête.
 - La commande refuse une seconde écoute sur le même poste.
 
