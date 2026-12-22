@@ -4,7 +4,7 @@
 # Toujours sur la machine du général qui le lance : un lieutenant ne travaille jamais à distance.
 # <nom> : lt-<sujet>. <base> : la référence de départ, ex. origin/main ou origin/release/1.2.0.
 # Modèle et effort : .lieutenant de <dépôt>/.claude/flotte.json, la config de flotte du projet (LT_MODEL et LT_EFFORT
-# passent devant, pour un lieutenant hors norme). LT_AUTOCOMPACT (150000).
+# passent devant, pour un lieutenant hors norme). LT_AUTOCOMPACT (500000).
 set -euo pipefail
 [ $# -ge 5 ] || { sed -n '3,7p' "$0" >&2; exit 2; }
 nom=$1 depot=$2 branche=$3 base=$4 mission=$5
@@ -23,7 +23,7 @@ ws=$(herdr worktree create --cwd "$depot" --branch "$branche" --base "$base" --l
 # FLOTTE_ROLE : le mod de la flotte refuse à un lieutenant d'écrire à un général.
 herdr pane run "$ws:p1" 'export FLOTTE_ROLE=lieutenant' > /dev/null
 herdr agent start "$nom" --kind claude --pane "$ws:p1" --timeout 180000 -- \
-    --model "${LT_MODEL:-$modele}" --effort "${LT_EFFORT:-$effort}" --autocompact "${LT_AUTOCOMPACT:-150000}" \
+    --model "${LT_MODEL:-$modele}" --effort "${LT_EFFORT:-$effort}" --autocompact "${LT_AUTOCOMPACT:-500000}" \
     > /dev/null
 herdr agent prompt "$nom" "$(cat "$mission")" > /dev/null
 echo "lancé : $nom (workspace $ws, pane $ws:p1, branche $branche sur $base, ${LT_MODEL:-$modele} effort ${LT_EFFORT:-$effort})"

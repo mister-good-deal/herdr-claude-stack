@@ -1,6 +1,6 @@
 {
   "name": "flotte",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Maréchal, généraux et lieutenants : une flotte d'agents Claude Code dans herdr, un général par machine, un worktree par lot, G1 avant le code, relecture Opus.",
   "author": {
     "name": "Romain Laneuville"

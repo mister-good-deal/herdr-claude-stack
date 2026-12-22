@@ -114,7 +114,7 @@ général de cette machine.
 "$SKILL/lancer-lieutenant.sh" lt-pot ~/Projects/app lt-pot-12 origin/release/1.2.0 mission.md
 ```
 
-   La session prend le modèle et l'effort de `lieutenant` dans la config de la flotte, et `--autocompact 150000`
+   La session prend le modèle et l'effort de `lieutenant` dans la config de la flotte, et `--autocompact 500000`
    (variable `LT_AUTOCOMPACT`). `LT_MODEL` et `LT_EFFORT` passent devant la config pour un lieutenant hors norme, à la
    demande de l'humain. Les relectures du général sont en Opus.
 3. Le nom de **session** du lieutenant, celui de `SendMessage`, apparaît dans `ListAgents`. Il commence par le nom du
